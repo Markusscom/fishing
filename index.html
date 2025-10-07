@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markuss Fishing Game</title>
+  </head>
+  <style>
+    #warning {
+        color: red;
+    }
+
+    .rarity-common {
+    color: gray;
+    }
+
+    .rarity-uncommon {
+    color: green;
+    font-weight: bold;
+    }
+
+    .rarity-rare {
+    color: blue;
+    font-weight: bold;
+    }
+    .rarity-epic {
+    color: purple;
+    text-shadow: 0 0 5px purple;
+    }
+
+  </style>
+  <body>
+    <div id="screen">
+      <h1>Markuss Fishing Game</h1>
+      <p id="cash">Cash: 0</p>
+      <button id="fishButton" onclick="fish()">Fish!</button>
+      <p id="warning"></p>
+    </div>
+    <div id="shop">
+      <h2>Purchase Rods/Upgrades here!</h2>
+      <div id="items"></div>
+    </div>
+    <div id="inventory">
+      <h2>Inventory</h3>
+      <div id="rods">
+        <h3>Rods</h4>
+      </div>
+      <div id="fishes">
+        <h3>Fishes</h4>
+        <div id="fish"></div>
+      </div>
+    </div>
+  </body>
+  <script>
+    let warning = document.getElementById("warning");
+    let inventory = document.getElementById("fish");
+    let timer = false;
+    let cash = 0;
+
+    const rarities = [
+    { name: "Common", chance: 0.5 },
+    { name: "Uncommon", chance: 0.3 },
+    { name: "Rare", chance: 0.1 },
+    { name: "Epic", chance: 0.05 }
+    ];
+
+    const index = [
+    { name: "Carp", rarity: "Common", basePrice: 0.05, baseweight: 1, minweight: 0.5, maxweight: 1.5 },
+    { name: "Gold Carp", rarity: "Uncommon", basePrice: 0.25, baseweight: 1.5, minweight: 0.5, maxweight: 1.5 },
+    { name: "Koi Fish", rarity: "Rare", basePrice: 0.7, baseweight: 1.5, minweight: 1, maxweight: 1.5 },
+    { name: "Dragonfish", rarity: "Epic", basePrice: 4, baseweight: 2, minweight: 1.5, maxweight: 3 }
+    ];
+
+    let invFish = [];
+    let invRods = [];
+
+    function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getRandomFloat(min, max, decimals = 2) {
+    let rand = Math.random() * (max - min) + min;
+    return parseFloat(rand.toFixed(decimals));
+    }
+
+    function getRandomRarity() {
+    let rand = Math.random();
+    let cumulative = 0;
+    for (let rarity of rarities) {
+        cumulative += rarity.chance;
+        if (rand < cumulative) {
+        return rarity.name;
+        }
+    }
+    return rarities[rarities.length - 1].name;
+    }
+
+    function generateFish(fish) {
+    let newFish = { ...fish };
+    let fishweight = newFish.baseweight;
+    let randomWeight = getRandomFloat(fish.minweight, fish.maxweight);
+    newFish.baseweight = randomWeight;
+    newFish.price = parseFloat((fish.basePrice * (randomWeight / fishweight)).toFixed(2));
+    return newFish;
+    }
+
+    function placeInInventory(fish) {
+    invFish.push(fish);
+    }
+
+    function inventoryUpdate() {
+        inventory.innerHTML = '';
+
+        for (let i = 0; i < invFish.length; i++) {
+            const fish = invFish[i];
+
+            const fishDiv = document.createElement('div');
+            fishDiv.classList.add('fish-item');
+
+            fishDiv.innerHTML = `
+                <strong>${fish.name}</strong> 
+                - <span class="rarity-${fish.rarity.toLowerCase()}">${fish.rarity}</span> 
+                - ${fish.baseweight}kg 
+                - $${fish.price}
+                <button onclick="sellFish(${i}, ${fish.price})">Sell</button>
+            `;
+
+            inventory.appendChild(fishDiv);
+        }
+    }
+
+    function sellFish(index, price) {
+        invFish.splice(index, 1);
+        inventoryUpdate();
+        cashUpdate(price);
+    }
+
+    function cashUpdate(money) {
+        cash += money;
+        cash = parseFloat(cash.toFixed(2));
+        document.getElementById("cash").innerHTML = "Cash: " + cash;
+    }
+
+    function fish() {
+    if (timer === false) {
+        timer = true
+        let selectedRarity = getRandomRarity();
+        let rarityFishes = index.filter(fish => fish.rarity === selectedRarity);
+
+        if (rarityFishes.length > 0) {
+        let randomIndex = getRandomInt(0, rarityFishes.length - 1);
+        let selectedFish = rarityFishes[randomIndex];
+        let genFish = generateFish(selectedFish);
+        placeInInventory(genFish);
+        inventoryUpdate();
+        setTimeout(() => {
+            timer = false
+        }, 3000);
+        }
+    } else {
+        warning.innerHTML = "Wait fishing on cooldown!";
+        setTimeout(() => {
+            warning.innerHTML = "";
+        }, 1000);
+    }
+    }
+  </script>
+</html>
