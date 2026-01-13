@@ -8,13 +8,17 @@
   <style>
     @keyframes godly {
       0% {
-        text-shadow: 0 0 8px rgb(255, 102, 0);
+        background-position: 200% 0;
+        text-shadow: 0 0 6px rgba(255, 174, 0, 0.4);
       }
       50% {
-        text-shadow: 0 0 10px goldenrod;
+        background-position: 0% 0;
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.9),
+          0 0 20px rgba(255, 180, 0, 0.6);
       }
       100% {
-        text-shadow: 0 0 8px rgb(255, 102, 0);
+        background-position: -200% 0;
+        text-shadow: 0 0 6px rgba(255, 174, 0, 0.4);
       }
     }
     #warning {
@@ -52,9 +56,22 @@
     }
     .rarity-godly {
       color: goldenrod;
-      text-shadow: 0 0 10px goldenrod;
+      text-shadow: 0 0 6px rgba(255, 174, 0, 0.6);
+      background: linear-gradient(
+        120deg,
+        #b8860b 40%,
+        #ffd700 50%,
+        #b8860b 60%
+      );
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+
       animation-name: godly;
       animation-duration: 2s;
+      animation-iteration-count: infinite;
+      animation-timing-function: ease-in-out;
     }
   </style>
   <body>
@@ -68,7 +85,7 @@
       >
         Debug Mode
       </button>
-      <p>Version 3.6</p>
+      <p>Version 3.7</p>
       <p id="warning"></p>
       <p id="luck"></p>
       <p id="speed"></p>
