@@ -6,6 +6,11 @@
     <title>Markuss Fishing Game</title>
   </head>
   <style>
+    @keyframes godly {
+      0% {text-shadow: 0 0 8px rgb(255, 102, 0);}
+      50% {text-shadow: 0 0 10px goldenrod;}
+      100% {text-shadow: 0 0 8px rgb(255, 102, 0);}
+    }
     #warning {
       color: red;
     }
@@ -29,11 +34,21 @@
     }
     .rarity-epic {
       color: purple;
-      text-shadow: 0 0 5px purple;
+      text-shadow: 0 0 2px purple;
     }
     .rarity-legendary {
       color: gold;
-      text-shadow: 0 0 6px gold;
+      text-shadow: 0 0 4px gold;
+    }
+    .rarity-mythic {
+      color: red;
+      text-shadow: 0 0 6px red;
+    }
+    .rarity-godly {
+      color: goldenrod;
+      text-shadow: 0 0 10px goldenrod;
+      animation-name: godly;
+      animation-duration: 2s;
     }
   </style>
   <body>
@@ -41,6 +56,12 @@
       <h1>Markuss Fishing Game</h1>
       <p id="cash">Cash: 0</p>
       <button id="fishButton" onclick="fish()">Fish!</button>
+      <button
+        id="debugButton"
+        onclick="if (debugMode == false) {debugMode = true} else {debugMode = false}"
+      >
+        Debug Mode
+      </button>
       <p id="warning"></p>
       <p id="luck"></p>
       <p id="speed"></p>
@@ -72,13 +93,16 @@
     let timerTime = 3000;
     let timer = false;
     let cash = 0;
+    let debugMode = false;
 
     const rarities = [
-      { name: "Common", chance: 0.48 },
+      { name: "Common", chance: 0.465 },
       { name: "Uncommon", chance: 0.3 },
       { name: "Rare", chance: 0.1 },
       { name: "Epic", chance: 0.05 },
       { name: "Legendary", chance: 0.02 },
+      { name: "Mythic", chance: 0.01 },
+      { name: "Godly", chance: 0.005 },
     ];
 
     const index = [
@@ -91,11 +115,27 @@
         maxweight: 1.5,
       },
       {
+        name: "Cod",
+        rarity: "Common",
+        basePrice: 0.11,
+        baseweight: 1.1,
+        minweight: 0.55,
+        maxweight: 1.65,
+      },
+      {
         name: "Gold Carp",
         rarity: "Uncommon",
         basePrice: 0.4,
-        baseweight: 1.5,
+        baseweight: 1,
         minweight: 0.5,
+        maxweight: 1.5,
+      },
+      {
+        name: "Salmon",
+        rarity: "Uncommon",
+        basePrice: 0.6,
+        baseweight: 1,
+        minweight: 0.4,
         maxweight: 1.5,
       },
       {
@@ -122,6 +162,22 @@
         minweight: 0.1,
         maxweight: 0.5,
       },
+      {
+        name: "Lemon Shark",
+        rarity: "Mythic",
+        basePrice: 50,
+        baseweight: 30,
+        minweight: 20,
+        maxweight: 50,
+      },
+      {
+        name: "Dolphin",
+        rarity: "Godly",
+        basePrice: 125,
+        baseweight: 20,
+        minweight: 10,
+        maxweight: 40,
+      },
     ];
 
     const rodIndex = [
@@ -129,15 +185,36 @@
         name: "Better_Rod",
         rarity: "Common",
         price: 50,
-        speed: 0.95,
+        speed: 1.05,
         luck: 1.05,
       },
       {
         name: "Efficient_Rod",
-        rarity: "Common",
-        price: 125,
-        speed: 0.9,
+        rarity: "Uncommon",
+        price: 100,
+        speed: 1.1,
         luck: 1.1,
+      },
+      {
+        name: "Carbon_Rod",
+        rarity: "Rare",
+        price: 225,
+        speed: 1.15,
+        luck: 1.15,
+      },
+      {
+        name: "Speedster_Rod",
+        rarity: "Epic",
+        price: 450,
+        speed: 1.5,
+        luck: 1,
+      },
+      {
+        name: "Lucky_Rod",
+        rarity: "Epic",
+        price: 500,
+        speed: 1,
+        luck: 1.3,
       },
     ];
 
@@ -155,7 +232,14 @@
 
     function getRandomRarity() {
       let rand = Math.random();
+      if (debugMode == true) {
+        console.log("Before luck: ", rand);
+      }
       let cumulative = 0;
+      rand = rand * luck;
+      if (debugMode == true) {
+        console.log("After luck: ", rand);
+      }
       for (let rarity of rarities) {
         cumulative += rarity.chance;
         if (rand < cumulative) {
@@ -284,13 +368,14 @@
       equippedRodIndex = index;
       rodInventoryUpdate();
       updatebonus(index);
-      timerTime = 3000 * speed;
+      timerTime = 3000 / speed;
     }
 
     function unequipRod() {
       equippedRodIndex = null;
       rodInventoryUpdate();
       updatebonus(index);
+      timerTime = 3000;
     }
 
     function updatebonus(index) {
@@ -301,7 +386,7 @@
             luck = rod.luck;
             speed = rod.speed;
             luckTxt.innerHTML = `Luck: ${Math.round(luck * 100)}%`;
-            speedTxt.innerHTML = `Speed: ${Math.round(speed * (speed * 100))}%`;
+            speedTxt.innerHTML = `Speed: ${Math.round(speed * 100)}%`;
           }
         }
       } else {
@@ -311,7 +396,7 @@
     }
 
     function cashUpdate(money) {
-      cash += money * 100;
+      cash += money;
       cash = parseFloat(cash.toFixed(2));
       document.getElementById("cash").innerHTML = "Cash: " + cash;
     }
@@ -342,9 +427,11 @@
           let genFish = generateFish(selectedFish);
           placeInInventory(genFish);
           inventoryUpdate();
+          if (debugMode == true) {
+            console.log(timerTime);
+          }
           setTimeout(() => {
             timer = false;
-            console.log(timerTime);
           }, timerTime);
         }
       } else {
